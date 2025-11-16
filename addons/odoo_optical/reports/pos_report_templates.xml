@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- POS Receipt Extension (This is a simplified example, actual POS receipt customization is done via JS/XML in the POS module) -->
+    <!-- For backend printing of the POS Order, we extend the standard POS Order report -->
+    <template id="report_pos_order_document_inherit_optical" inherit_id="point_of_sale.report_invoice_document">
+
+        <!-- Add Prescription Details before the Order Lines -->
+        <xpath expr="//table[@name='order_line_table']" position="before">
+            <t t-if="doc.eye_test_id">
+                <div class="page">
+                    <h3 style="margin-top: 10px;">Eye Test Prescription</h3>
+                    <table class="table table-sm table-borderless" style="font-size: 12px;">
+                        <thead>
+                            <tr>
+                                <th style="width: 10%;"></th>
+                                <th style="width: 15%;">SPH</th>
+                                <th style="width: 15%;">CYL</th>
+                                <th style="width: 15%;">AXIS</th>
+                                <th style="width: 15%;">ADD</th>
+                                <th style="width: 15%;">CL</th>
+                                <th style="width: 15%;">PRISM</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>**R (OD)**</td>
+                                <td><span t-field="doc.eye_test_id.od_sphere"/></td>
+                                <td><span t-field="doc.eye_test_id.od_cylinder"/></td>
+                                <td><span t-field="doc.eye_test_id.od_axis"/></td>
+                                <td><span t-field="doc.eye_test_id.od_add"/></td>
+                                <td><span t-field="doc.eye_test_id.od_cl"/></td>
+                                <td><span t-field="doc.eye_test_id.od_prism"/></td>
+                            </tr>
+                            <tr>
+                                <td>**L (OS)**</td>
+                                <td><span t-field="doc.eye_test_id.os_sphere"/></td>
+                                <td><span t-field="doc.eye_test_id.os_cylinder"/></td>
+                                <td><span t-field="doc.eye_test_id.os_axis"/></td>
+                                <td><span t-field="doc.eye_test_id.os_add"/></td>
+                                <td><span t-field="doc.eye_test_id.os_cl"/></td>
+                                <td><span t-field="doc.eye_test_id.os_prism"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p style="font-size: 12px;">**IPD:** <span t-field="doc.eye_test_id.ipd"/></p>
+                </div>
+            </t>
+        </xpath>
+    </template>
+</odoo>

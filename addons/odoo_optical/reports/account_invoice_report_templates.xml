@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Template for displaying Prescription Details on Invoice -->
+    <template id="report_invoice_prescription_details">
+        <t t-if="o.eye_test_id">
+            <div class="page">
+                <h2>Eye Test Prescription</h2>
+                <div class="row">
+                    <div class="col-6">
+                        <table class="table table-sm table-borderless">
+                            <thead>
+                                <tr>
+                                    <th style="width: 15%;"></th>
+                                    <th style="width: 15%;">SPH</th>
+                                    <th style="width: 15%;">CYL</th>
+                                    <th style="width: 15%;">AXIS</th>
+                                    <th style="width: 15%;">ADD</th>
+                                    <th style="width: 15%;">CL</th>
+                                    <th style="width: 10%;">PRISM</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>**RIGHT (OD)**</td>
+                                    <td><span t-field="o.eye_test_id.od_sphere"/></td>
+                                    <td><span t-field="o.eye_test_id.od_cylinder"/></td>
+                                    <td><span t-field="o.eye_test_id.od_axis"/></td>
+                                    <td><span t-field="o.eye_test_id.od_add"/></td>
+                                    <td><span t-field="o.eye_test_id.od_cl"/></td>
+                                    <td><span t-field="o.eye_test_id.od_prism"/></td>
+                                </tr>
+                                <tr>
+                                    <td>**LEFT (OS)**</td>
+                                    <td><span t-field="o.eye_test_id.os_sphere"/></td>
+                                    <td><span t-field="o.eye_test_id.os_cylinder"/></td>
+                                    <td><span t-field="o.eye_test_id.os_axis"/></td>
+                                    <td><span t-field="o.eye_test_id.os_add"/></td>
+                                    <td><span t-field="o.eye_test_id.os_cl"/></td>
+                                    <td><span t-field="o.eye_test_id.os_prism"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-6">
+                        <table class="table table-sm table-borderless">
+                            <tr>
+                                <td style="width: 30%;">**IPD**</td>
+                                <td><span t-field="o.eye_test_id.ipd"/></td>
+                            </tr>
+                            <tr>
+                                <td>**Test Date**</td>
+                                <td><span t-field="o.eye_test_id.test_date"/></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Extend the standard Account Invoice report -->
+    <template id="report_invoice_document_inherit_optical" inherit_id="account.report_invoice_document">
+        <!-- Ensure Customer Details are fully displayed -->
+        <xpath expr="//div[@id='informations']" position="before">
+            <div class="row">
+                <div class="col-6">
+                    <t t-set="partner" t-value="o.partner_id"/>
+                    <t t-if="partner">
+                        <address t-field="partner.commercial_partner_id" t-options='{"widget": "contact", "fields": ["address", "phone", "email", "website"], "no_marker": True}'/>
+                    </t>
+                </div>
+            </div>
+        </xpath>
+
+        <!-- Add Prescription Details before the Invoice Lines -->
+        <xpath expr="//table[@name='invoice_line_table']" position="before">
+            <t t-call="odoo_optical.report_invoice_prescription_details"/>
+        </xpath>
+    </template>
+</odoo>

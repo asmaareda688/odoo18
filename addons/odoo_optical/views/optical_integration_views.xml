@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Reusable XML snippet for Prescription Fields -->
+    <template id="optical_prescription_fields">
+        <group string="Right Eye (OD)">
+            <field name="od_sphere" attrs="{'required': [('has_eye_test', '=', True)]}"/>
+            <field name="od_cylinder" attrs="{'required': [('has_eye_test', '=', True)]}"/>
+            <field name="od_axis" attrs="{'required': [('has_eye_test', '=', True)]}"/>
+            <field name="od_add" attrs="{'required': [('has_eye_test', '=', True)]}"/>
+            <field name="od_cl" attrs="{'required': [('has_eye_test', '=', True)]}"/>
+            <field name="od_prism" attrs="{'required': [('has_eye_test', '=', True)]}"/>
+        </group>
+        <group string="Left Eye (OS)">
+            <field name="os_sphere" attrs="{'required': [('has_eye_test', '=', True)]}"/>
+            <field name="os_cylinder" attrs="{'required': [('has_eye_test', '=', True)]}"/>
+            <field name="os_axis" attrs="{'required': [('has_eye_test', '=', True)]}"/>
+            <field name="os_add" attrs="{'required': [('has_eye_test', '=', True)]}"/>
+            <field name="os_cl" attrs="{'required': [('has_eye_test', '=', True)]}"/>
+            <field name="os_prism" attrs="{'required': [('has_eye_test', '=', True)]}"/>
+        </group>
+        <group>
+            <field name="ipd" attrs="{'required': [('has_eye_test', '=', True)]}"/>
+        </group>
+    </template>
+
+    <!-- Extend Sale Order Form -->
+    <record id="view_order_form_inherit_optical" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.optical</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <!-- Add Checkbox and Eye Test ID field -->
+            <xpath expr="//field[@name='partner_shipping_id']" position="after">
+                <field name="has_eye_test" string="Eye Test Required"/>
+                <field name="eye_test_id" invisible="1"/>
+            </xpath>
+
+            <!-- Add Prescription Tab -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Eye Test Prescription" name="eye_test_prescription" attrs="{'invisible': [('has_eye_test', '=', False)]}">
+                    <group>
+                        <include file="odoo_optical/views/optical_integration_views.xml" template="optical_prescription_fields"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Extend Account Move (Invoice) Form -->
+    <record id="view_move_form_inherit_optical" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.optical</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <!-- Add Checkbox and Eye Test ID field -->
+            <xpath expr="//field[@name='partner_shipping_id']" position="after">
+                <field name="has_eye_test" string="Eye Test Required" readonly="1"/>
+                <field name="eye_test_id" invisible="1"/>
+            </xpath>
+
+            <!-- Add Prescription Tab (Readonly on Invoice) -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Eye Test Prescription" name="eye_test_prescription" attrs="{'invisible': [('has_eye_test', '=', False)]}">
+                    <group>
+                        <include file="odoo_optical/views/optical_integration_views.xml" template="optical_prescription_fields"/>
+                    </group>
+                </page>
+            </xpath>
+
+            <!-- Display historical snapshot on invoice lines -->
+            <xpath expr="//field[@name='invoice_line_ids']/tree/field[@name='price_subtotal']" position="after">
+                <field name="optical_history_ids" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Extend POS Order Form (Backend) -->
+    <record id="view_pos_order_form_inherit_optical" model="ir.ui.view">
+        <field name="name">pos.order.form.inherit.optical</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_order_form"/>
+        <field name="arch" type="xml">
+            <!-- Add Checkbox and Eye Test ID field -->
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="has_eye_test" string="Eye Test Required"/>
+                <field name="eye_test_id" invisible="1"/>
+            </xpath>
+
+            <!-- Add Prescription Tab -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Eye Test Prescription" name="eye_test_prescription" attrs="{'invisible': [('has_eye_test', '=', False)]}">
+                    <group>
+                        <include file="odoo_optical/views/optical_integration_views.xml" template="optical_prescription_fields"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

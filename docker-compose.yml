@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=test
+      - POSTGRES_USER=odoo
+      - POSTGRES_PASSWORD=odoo
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  odoo:
+    image: odoo:18
+    depends_on:
+      - db
+    ports:
+        - "5433:5432"  # بورت مختلف عشان ميتعارضش مع Odoo 17
+    volumes:
+      - ./addons:/mnt/extra-addons
+      - ./config:/etc/odoo
+
+volumes:
+  db-data:
